@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,89 +6,38 @@ namespace FrameWork
     [CreateAssetMenu(menuName = "Templates/TileRange", fileName = "TileRange", order = 0)]
     public class TileRangeTemplate : ScriptableObject
     {
-        [ContextMenuItem("Sort", "SortRange")]
+        [SerializeField] private int _boardWidth;
+        [SerializeField] private int _boardHeight;
+
         [SerializeField] private List<Vector2Int> _range = new List<Vector2Int>();
 
+        public int boardWidth => _boardWidth;
+        public int boardHeight => _boardHeight;
         public IReadOnlyList<Vector2Int> range => _range;
 
-        private void SortRange()
+        public void Toggle(int x, int y)
         {
-            //sort range
-            _range.Sort((a, b) =>
-            {
-                return a.sqrMagnitude - b.sqrMagnitude;
-            });
-        }
+            Vector2Int target = new Vector2Int(x, y);
 
-        public int GetHeight()
-        {
-            if (range.Count == 0) return 0;
-
-            //get max y value in range
-            int maxY = int.MinValue;
-            foreach (var item in range)
+            if (IsContains(target)) _range.Remove(target);
+            else
             {
-                maxY = Math.Max(maxY, Math.Abs(item.y));
-            }
-            return maxY * 2 + 1;
-        }
-
-        public void Add(int v1, int v2)
-        {
-            if (IsContains(v1, v2) == false)
-            {
-                _range.Add(new Vector2Int(v1, v2));
-                SortRange();
-            }
-        }
-
-        public void Remove(int v1, int v2)
-        {
-            for (int i = 0; i < range.Count; i++)
-            {
-                if (range[i].x == v1 && range[i].y == v2)
+                _range.Add(target);
+                _range.Sort((a, b) =>
                 {
-                    _range.RemoveAt(i);
-                    break;
-                }
+                    if (a.y != b.y) return a.y.CompareTo(b.y);
+                    return a.x.CompareTo(b.x);
+                });
             }
-        }
 
-        public bool IsContains(int v1, int v2)
-        {
-            foreach (var item in range)
-            {
-                if (item.x == v1 && item.y == v2)
-                {
-                    return true;
-                }
-            }
-            return false;
+#if UNITY_EDITOR
+            UnityEditor.EditorUtility.SetDirty(this);
+#endif
         }
 
         public bool IsContains(Vector2Int vec)
         {
-            foreach (var item in range)
-            {
-                if (item.x == vec.x && item.y == vec.y)
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        public void GetMinMaxWidth(out int minX, out int maxX)
-        {
-            minX = 0;
-            maxX = 0;
-            if (range.Count == 0) return;
-
-            foreach (var item in range)
-            {
-                minX = Math.Min(minX, item.x);
-                maxX = Math.Max(maxX, item.x);
-            }
+            return _range.Exists(item => item.x == vec.x && item.y == vec.y);
         }
     }
 }

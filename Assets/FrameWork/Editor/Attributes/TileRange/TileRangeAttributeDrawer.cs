@@ -6,114 +6,74 @@ namespace FrameWork.Editor
     [CustomPropertyDrawer(typeof(TileRangeAttribute))]
     public class TileRangeAttributeDrawer : PropertyDrawer
     {
-        TileRangeAttribute attackRangeAttribute { get { return ((TileRangeAttribute)attribute); } }
-
-        private const int TileSize = 20;
+        private const int TileSize = 25; // 조금 더 크게 조정
 
         public override void OnGUI(Rect rect, SerializedProperty prop, GUIContent label)
         {
-            EditorGUI.PropertyField(rect, prop, label, true);
+            // 기본 오브젝트 필드 표시
+            Rect fieldRect = new Rect(rect.x, rect.y, rect.width, EditorGUIUtility.singleLineHeight);
+            EditorGUI.PropertyField(fieldRect, prop, label, true);
 
             if (prop.objectReferenceValue == null) return;
-            TileRangeTemplate template = prop.objectReferenceValue as TileRangeTemplate;
 
-            rect.y += EditorGUI.GetPropertyHeight(prop);
+            TileRangeTemplate template = (TileRangeTemplate)prop.objectReferenceValue;
+            SerializedObject serializedTemplate = new SerializedObject(template);
 
-            var centerX = rect.x + rect.width / 2;
+            // 크기 결정하는 필드 표시
+            SerializedProperty widthProp = serializedTemplate.FindProperty("_boardWidth");
+            SerializedProperty heightProp = serializedTemplate.FindProperty("_boardHeight");
 
-            var originHeightCount = template.GetHeight();
-            var heightCount = originHeightCount;
-            if (heightCount == 0) heightCount = 1; else heightCount += 2;
+            serializedTemplate.Update();
 
-            template.GetMinMaxWidth(out var MinX, out var MaxX);
-            if (originHeightCount != 0)
+            Rect sizeRect = new Rect(rect.x, fieldRect.yMax + 5, rect.width, EditorGUIUtility.singleLineHeight);
+            float labelWidth = 50f;
+            float fieldWidth = (rect.width - labelWidth * 2) / 2f;
+
+            // Width 입력
+            EditorGUI.LabelField(new Rect(sizeRect.x, sizeRect.y, labelWidth, sizeRect.height), "Width");
+            widthProp.intValue = EditorGUI.IntField(new Rect(sizeRect.x + labelWidth, sizeRect.y, fieldWidth, sizeRect.height), widthProp.intValue);
+
+            // Height 입력
+            EditorGUI.LabelField(new Rect(sizeRect.x + labelWidth + fieldWidth, sizeRect.y, labelWidth, sizeRect.height), "Height");
+            heightProp.intValue = EditorGUI.IntField(new Rect(sizeRect.x + labelWidth * 2 + fieldWidth, sizeRect.y, fieldWidth, sizeRect.height), heightProp.intValue);
+
+            serializedTemplate.ApplyModifiedProperties();
+
+            // 그리드 그리기
+            float startX = rect.x + (rect.width - (widthProp.intValue * TileSize)) / 2f;
+            float startY = sizeRect.yMax + 10f;
+
+            Color defaultColor = GUI.color;
+            
+            for (int y = template.boardHeight - 1; y >= 0; y--)
             {
-                MinX -= 1;
-                MaxX += 1;
-            }
-            var XCount = MaxX - MinX + 1;
-            var StartX = centerX - (TileSize * XCount * 0.5f);
-
-            var defaltColor = GUI.color;
-
-            var halfY = heightCount / 2;
-
-            rect.y += TileSize * 0.5f;
-            for (int y = 0; y < heightCount; y++)
-            {
-                var currY = y - halfY;
-
-                for (int x = MinX; x <= MaxX; x++)
+                for (int x = 0; x < template.boardWidth; x++)
                 {
-                    var Xindex = x - MinX;
-                    var RectX = StartX + (TileSize * Xindex);
+                    Rect tileRect = new Rect(startX + (x * TileSize), startY + ((template.boardHeight - 1 - y) * TileSize), TileSize - 2, TileSize - 2);
 
-                    if (y == heightCount / 2 && x == 0)
-                    {
-                        if (originHeightCount == 0)
-                        {
-                            GUI.color = defaltColor;
-                            if (GUI.Button(new Rect(RectX, rect.y, TileSize, TileSize), ""))
-                            {
-                                template.Add(0, 0);
-                                EditorUtility.SetDirty(template);
-                            }
-                        }
-                        else
-                        {
-                            GUI.color = Color.blue;
-                            if (GUI.Button(new Rect(RectX, rect.y, TileSize, TileSize), ""))
-                            {
-                                //Do Nothing
-                            }
-                        }
+                    bool isActive = template.IsContains(new Vector2Int(x, y));
 
-                    }
-                    else if (y == 0 || y == heightCount - 1)
-                    {
-                        GUI.color = defaltColor;
+                    // 활성화 상태에 따라 색상 변경
+                    GUI.color = isActive ? Color.cyan : new Color(0.3f, 0.3f, 0.3f);
 
-                        if (GUI.Button(new Rect(RectX, rect.y, TileSize, TileSize), ""))
-                        {
-                            template.Add(x, currY);
-                            EditorUtility.SetDirty(template);
-                        }
-                    }
-                    else
+                    if (GUI.Button(tileRect, ""))
                     {
-                        if (template.IsContains(x, currY))
-                        {
-                            GUI.color = Color.red;
-                            if (GUI.Button(new Rect(RectX, rect.y, TileSize, TileSize), ""))
-                            {
-                                template.Remove(x, currY);
-                                EditorUtility.SetDirty(template);
-                            }
-                        }
-                        else
-                        {
-                            GUI.color = defaltColor;
-                            if (GUI.Button(new Rect(RectX, rect.y, TileSize, TileSize), ""))
-                            {
-                                template.Add(x, currY);
-                                EditorUtility.SetDirty(template);
-                            }
-                        }
+                        Undo.RecordObject(template, "Toggle Tile");
+                        template.Toggle(x, y);
                     }
                 }
-                rect.y += TileSize;
             }
-            GUI.color = defaltColor;
+            GUI.color = defaultColor;
         }
 
         public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
         {
-            if (property.objectReferenceValue == null) return EditorGUI.GetPropertyHeight(property);
+            if (property.objectReferenceValue == null)
+                return EditorGUIUtility.singleLineHeight;
 
-            TileRangeTemplate template = property.objectReferenceValue as TileRangeTemplate;
-            var height = template.GetHeight();
-            if (height == 0) height = 1; else height += 2;
-            return EditorGUI.GetPropertyHeight(property) + (height * TileSize) + EditorGUIUtility.singleLineHeight;
+            TileRangeTemplate template = (TileRangeTemplate)property.objectReferenceValue;
+            // 필드 높이 + 그리드 높이 + 여백
+            return EditorGUIUtility.singleLineHeight * 2 + (template.boardHeight * TileSize) + 25f;
         }
     }
 }

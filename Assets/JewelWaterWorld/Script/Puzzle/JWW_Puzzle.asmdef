@@ -1,0 +1,17 @@
+{
+    "name": "JWW_Puzzle",
+    "rootNamespace": "JWW_Puzzle",
+    "references": [
+        "GUID:0a93103fc30486240ad11c7765531213",
+        "GUID:937ab28f69bba5e4299d9c94381ef030"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
