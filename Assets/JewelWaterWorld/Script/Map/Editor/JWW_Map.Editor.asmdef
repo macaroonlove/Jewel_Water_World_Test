@@ -1,0 +1,16 @@
+{
+    "name": "JWW_Map.Editor",
+    "rootNamespace": "JWW_Map.Editor",
+    "references": [
+        "GUID:b20d2bf960832684a9e14114d5a3bc00"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

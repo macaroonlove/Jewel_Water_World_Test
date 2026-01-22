@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: deb98bca6af51ef4991b9c5f41653a2b, type: 3}
+  m_Name: Jewel_Normal
+  m_EditorClassIdentifier: 
+  jewelList:
+  - color: 0
+    icon: {fileID: -549630458, guid: 681e7e53eb6b2464796a3b703bbcd396, type: 3}
+    prefab: {fileID: 0}
+  - color: 1
+    icon: {fileID: -1892400999, guid: 681e7e53eb6b2464796a3b703bbcd396, type: 3}
+    prefab: {fileID: 0}
+  - color: 2
+    icon: {fileID: 479449073, guid: 681e7e53eb6b2464796a3b703bbcd396, type: 3}
+    prefab: {fileID: 0}
+  - color: 3
+    icon: {fileID: -1042289333, guid: 681e7e53eb6b2464796a3b703bbcd396, type: 3}
+    prefab: {fileID: 0}
+  - color: 4
+    icon: {fileID: -601713802, guid: 681e7e53eb6b2464796a3b703bbcd396, type: 3}
+    prefab: {fileID: 0}
+  - color: 5
+    icon: {fileID: 1901870866, guid: 681e7e53eb6b2464796a3b703bbcd396, type: 3}
+    prefab: {fileID: 0}

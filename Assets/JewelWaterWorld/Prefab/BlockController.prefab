@@ -10,8 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 4660908653354458964}
   - component: {fileID: 7166354732247225476}
+  - component: {fileID: -7784965416373422611}
   m_Layer: 0
-  m_Name: Tile
+  m_Name: BlockController
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -76,7 +77,7 @@ SpriteRenderer:
   m_SortingLayerID: 1727409431
   m_SortingLayer: 2
   m_SortingOrder: 0
-  m_Sprite: {fileID: 1860334807, guid: 4c0fd4e28583c334087873c8dbd2bee9, type: 3}
+  m_Sprite: {fileID: -105171899, guid: 681e7e53eb6b2464796a3b703bbcd396, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -87,3 +88,15 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &-7784965416373422611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6732723264082245923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41441c761771cc44798e45438bd9d42e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

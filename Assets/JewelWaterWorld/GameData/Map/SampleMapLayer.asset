@@ -1,0 +1,112 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa25f6c04b9e0cc4ba8be537bce027e1, type: 3}
+  m_Name: SampleMapLayer
+  m_EditorClassIdentifier: 
+  <boardWidth>k__BackingField: 9
+  <boardHeight>k__BackingField: 9
+  <palette>k__BackingField:
+  - {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+  <tiles>k__BackingField:
+  - position: {x: 2, y: 7}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 1
+  - position: {x: 3, y: 7}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 1
+  - position: {x: 5, y: 7}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 2
+  - position: {x: 2, y: 6}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 2
+  - position: {x: 2, y: 5}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 3
+  - position: {x: 2, y: 4}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 1
+  - position: {x: 2, y: 3}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 2
+  - position: {x: 2, y: 2}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 0
+  - position: {x: 3, y: 1}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 0
+  - position: {x: 3, y: 6}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 3
+  - position: {x: 3, y: 5}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 2
+  - position: {x: 3, y: 4}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 3
+  - position: {x: 3, y: 3}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 3
+  - position: {x: 3, y: 2}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 2
+  - position: {x: 4, y: 5}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 0
+  - position: {x: 4, y: 4}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 2
+  - position: {x: 4, y: 3}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 1
+  - position: {x: 4, y: 2}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 0
+  - position: {x: 5, y: 1}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 3
+  - position: {x: 6, y: 1}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 1
+  - position: {x: 6, y: 2}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 2
+  - position: {x: 6, y: 3}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 1
+  - position: {x: 6, y: 4}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 2
+  - position: {x: 6, y: 5}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 0
+  - position: {x: 6, y: 6}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 2
+  - position: {x: 5, y: 6}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 3
+  - position: {x: 5, y: 5}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 2
+  - position: {x: 5, y: 4}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 1
+  - position: {x: 5, y: 2}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 2
+  - position: {x: 5, y: 3}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 2
+  - position: {x: 4, y: 6}
+    itemData: {fileID: 11400000, guid: 810dda554a40ba241b9e5f05f562beb9, type: 2}
+    subIndex: 0
