@@ -1,6 +1,7 @@
 using JWW_Map;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace JWW_Puzzle
@@ -11,74 +12,91 @@ namespace JWW_Puzzle
         private readonly MapLayoutTemplate _layout;
         private readonly Func<Vector2Int, BlockController> _spawnFunc;
 
+        private Dictionary<Vector2Int, MapTileData> _tileDataMap;
+
         public BoardGravityLogic(BoardModel board, MapLayoutTemplate layout, Func<Vector2Int, BlockController> spawnFunc)
         {
             _board = board;
             _layout = layout;
             _spawnFunc = spawnFunc;
+
+            _tileDataMap = layout.tiles.ToDictionary(t => t.position);
         }
 
         public List<(BlockController block, Vector2Int to)> CalculateDrops()
         {
             List<(BlockController, Vector2Int)> result = new();
 
-            // 각 열(x) 별로 아래에서 위로 검사
-            for (int x = 0; x < _board.width; x++)
+            // 아래쪽 타일부터 검사하여 중력 방향으로 순차 이동 유도
+            var sortedTiles = _layout.tiles.OrderBy(t => t.position.y).ToList();
+
+            foreach (var tile in sortedTiles)
             {
-                for (int y = 0; y < _board.height; y++)
+                // 현재 타일이 비어있어야 누군가 들어올 수 있음
+                if (_board.Get(tile.position) != null) continue;
+
+                var sourceTile = _layout.tiles.Find(t => t.position + t.nextDirection == tile.position);
+
+                if (sourceTile != null)
                 {
-                    // 현재 칸이 실제 타일이 존재하는 칸인지 확인
-                    if (!_layout.IsContains(new Vector2Int(x, y))) continue;
+                    var blockToMove = _board.Get(sourceTile.position);
 
-                    // 현재 칸이 비어있다면, 위에 있는 블록을 찾아 가져옴
-                    if (_board.Get(x, y) == null)
+                    // 상류에 블록이 있다면 내 위치로 이동
+                    if (blockToMove != null)
                     {
-                        // 바로 위 칸부터 보드 끝까지 검색
-                        for (int nextY = y + 1; nextY < _board.height; nextY++)
-                        {
-                            // 타일이 없는 칸은 건너뜀
-                            if (!_layout.IsContains(new Vector2Int(x, nextY))) continue;
-
-                            var aboveBlock = _board.Get(x, nextY);
-
-                            // 위에 블록을 찾았다면
-                            if (aboveBlock != null)
-                            {
-                                // 데이터 이동
-                                _board.Clear(new Vector2Int(x, nextY));
-                                _board.Set(new Vector2Int(x, y), aboveBlock);
-
-                                // 결과 리스트에 추가
-                                result.Add((aboveBlock, new Vector2Int(x, y)));
-
-                                break;
-                            }
-                        }
+                        _board.Clear(sourceTile.position);
+                        _board.Set(tile.position, blockToMove);
+                        result.Add((blockToMove, tile.position));
                     }
                 }
             }
-
             return result;
         }
 
-        public int GetEntryY(int x)
+        public List<BlockController> RefillFlowStarts()
         {
-            for (int y = _board.height - 1; y >= 0; y--)
+            List<BlockController> result = new List<BlockController>();
+
+            foreach (var tile in _layout.tiles)
             {
-                if (_layout.IsContains(new Vector2Int(x, y))) return y;
+                // 이미 블록이 차 있으면 패스
+                if (_board.Get(tile.position) != null) continue;
+
+                // 맵 밖(Empty Space) 좌표를 찾아냅니다.
+                Vector2Int spawnOrigin = GetIncomingSource(tile.position);
+
+                if (spawnOrigin != Vector2Int.one * -999)
+                {
+                    var newBlock = _spawnFunc?.Invoke(spawnOrigin);
+
+                    if (newBlock != null)
+                    {
+                        _board.Set(tile.position, newBlock);
+                        result.Add(newBlock);
+                    }
+                }
             }
-            return -1;
+            return result;
         }
 
-        public BlockController SpawnAtEntry(int x, int entryY, Vector2Int targetPos)
+        private Vector2Int GetIncomingSource(Vector2Int pos)
         {
-            Vector2Int spawnPos = new Vector2Int(x, entryY + 1);
-            var newBlock = _spawnFunc?.Invoke(spawnPos);
-            if (newBlock != null)
+            // 상하좌우 4방향
+            Vector2Int[] neighbors = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+
+            foreach (var dir in neighbors)
             {
-                _board.Set(targetPos, newBlock);
+                Vector2Int checkPos = pos + dir;
+
+                // 내 옆 칸이 맵 레이아웃에 포함되지 않는 빈 공간 이라면
+                if (!_layout.IsContains(checkPos))
+                {
+                    return checkPos; 
+                }
             }
-            return newBlock;
+
+            // 주변이 모두 맵 타일로 꽉 차 있다면 내부 타일이므로 생성하지 않음
+            return Vector2Int.one * -999;
         }
     }
 }

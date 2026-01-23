@@ -28,6 +28,11 @@ namespace JWW_Puzzle
             return _blocks[x, y];
         }
 
+        public BlockController Get(Vector2Int pos)
+        {
+            return Get(pos.x, pos.y);
+        }
+
         public void Set(Vector2Int pos, BlockController block)
         {
             _blocks[pos.x, pos.y] = block;
@@ -47,6 +52,7 @@ namespace JWW_Puzzle
 
         public void Clear(Vector2Int pos)
         {
+            if (pos.x < 0 || pos.x >= width || pos.y < 0 || pos.y >= height) return;
             _blocks[pos.x, pos.y] = null;
         }
     }

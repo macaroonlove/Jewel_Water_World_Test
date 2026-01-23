@@ -85,18 +85,34 @@ namespace JWW_Puzzle
 
                 // 낙하 및 리필
                 current = PuzzleState.Gravity;
-                // 기존 블록들 먼저 낙하
-                var drops = _gravity.CalculateDrops();
-                var dropTasks = drops.Select(d => _animator.PlayDrop(d.block, d.to, 0)).ToList();
 
-                var refillColumnTasks = new List<UniTask>();
-                for (int x = 0; x < _board.width; x++)
+                while (true)
                 {
-                    refillColumnTasks.Add(ProcessColumnRefill(x));
-                }
+                    // 기존 블록들 흐름 이동
+                    var drops = _gravity.CalculateDrops();
+                    
+                    // 신규 블록 생성
+                    var newBlocks = _gravity.RefillFlowStarts();
 
-                // 기존 낙하들과 각 열의 리필 작업이 모두 끝날 때까지 대기
-                await UniTask.WhenAll(UniTask.WhenAll(dropTasks), UniTask.WhenAll(refillColumnTasks));
+                    if (drops.Count == 0 && newBlocks.Count == 0) break;
+
+                    // 애니메이션 처리
+                    var tasks = new List<UniTask>();
+                    foreach (var d in drops)
+                    {
+                        tasks.Add(_animator.PlayDrop(d.block, d.to, 0));
+                    }
+
+                    foreach (var newBlock in newBlocks)
+                    {
+                        tasks.Add(_animator.PlayDrop(newBlock, newBlock.pos, 0));
+                    }   
+
+                    await UniTask.WhenAll(tasks);
+
+                    // 한 칸씩 이동하는 느낌을 위해 딜레이
+                    await UniTask.Delay(TimeSpan.FromSeconds(0.05f));
+                }
             }
 
             current = PuzzleState.Waiting;
@@ -120,31 +136,6 @@ namespace JWW_Puzzle
                 }
             }
             return allMatchBlocks;
-        }
-
-        private async UniTask ProcessColumnRefill(int x)
-        {
-            int entryY = _gravity.GetEntryY(x);
-            if (entryY == -1) return;
-
-            // 아래에서 위로 빈칸을 찾으며 하나씩 채움
-            for (int y = 0; y <= entryY; y++)
-            {
-                Vector2Int targetPos = new Vector2Int(x, y);
-
-                if (_layout.IsContains(targetPos) && _board.Get(x, y) == null)
-                {
-                    // 입구(entryY + 1)에서 블록 생성
-                    var newBlock = _gravity.SpawnAtEntry(x, entryY, targetPos);
-
-                    if (newBlock != null)
-                    {
-                        // 하나가 입구에서 출발하는 애니메이션을 시작하고,
-                        // 아주 짧은 딜레이를 주어 다음 블록과 간격을 벌림
-                        await UniTask.WhenAll(_animator.PlayDrop(newBlock, targetPos, 0), UniTask.Delay(TimeSpan.FromSeconds(0.12f)));
-                    }
-                }
-            }
         }
     }
 }

@@ -15,14 +15,15 @@ namespace JWW_Puzzle
 
         public UniTask PlaySwap(BlockController a, BlockController b)
         {
-            float dur = 0.2f;
             var tcs = new UniTaskCompletionSource();
+            
+            float duration = 0.2f;
 
-            Vector3 pa = a.transform.localPosition;
-            Vector3 pb = b.transform.localPosition;
+            Vector3 posA = a.transform.localPosition;
+            Vector3 posB = b.transform.localPosition;
 
-            a.transform.DOLocalMove(pb, dur);
-            b.transform.DOLocalMove(pa, dur).OnComplete(() => tcs.TrySetResult());
+            a.transform.DOLocalMove(posB, duration);
+            b.transform.DOLocalMove(posA, duration).OnComplete(() => tcs.TrySetResult());
 
             return tcs.Task;
         }
@@ -42,25 +43,27 @@ namespace JWW_Puzzle
         {
             var tcs = new UniTaskCompletionSource();
 
+            block.transform.DOKill(true);
+
             float currentY = block.transform.localPosition.y + _offset.y;
             float rawDistance = Mathf.Abs(currentY - to.y);
 
             float delay = order * 0.08f;
-            float duration = 0.15f + (rawDistance * 0.03f);
+            float duration = 0.12f;
 
             // 스케일 연출
-            block.transform.DOScale(new Vector3(0.85f, 1.2f, 1f), 0.1f)
+            block.transform.DOScale(new Vector3(0.85f, 1.2f, 1f), 0.05f)
                 .SetDelay(delay)
                 .SetEase(Ease.OutQuad);
 
             // 이동 연출
             block.transform.DOLocalMove(new Vector3(to.x, to.y, 0) - _offset, duration)
                 .SetDelay(delay)
-                .SetEase(Ease.InCubic)
+                .SetEase(Ease.Linear)
                 .OnComplete(() =>
                 {
-                    block.transform.DOScale(Vector3.one, 0.2f).SetEase(Ease.OutBack);
-                    block.transform.DOPunchPosition(new Vector3(0, -0.2f, 0), 0.3f, 8, 0.5f);
+                    block.transform.DOScale(Vector3.one, 0.15f).SetEase(Ease.OutBack);
+                    block.transform.DOPunchPosition(new Vector3(0, -0.1f, 0), 0.2f, 5, 0.5f);
                     tcs.TrySetResult();
                 });
 

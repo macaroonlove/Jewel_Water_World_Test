@@ -5,11 +5,20 @@ using UnityEngine;
 namespace JWW_Map
 {
     [Serializable]
+    public enum FlowPointType { None, Start, Waypoint, End }
+
+    [Serializable]
     public class MapTileData
     {
         public Vector2Int position;
         public BoardItemData itemData;
         public int subIndex;
+
+        public FlowPointType flowPointType = FlowPointType.None;
+        public int flowGroup = 0;
+        public int flowIndex;
+        public Vector2Int nextDirection = Vector2Int.zero;
+        public bool isBaked = false;
 
         public MapTileData(Vector2Int pos, BoardItemData item, int sub = 0)
         {
@@ -31,9 +40,14 @@ namespace JWW_Map
         // 실제 맵에 배치된 타일 정보
         [field: SerializeField] public List<MapTileData> tiles { get; private set; } = new List<MapTileData>();
 
-        public MapTileData GetTileAt(int x, int y)
+        public MapTileData GetTile(int x, int y)
         {
             return tiles.Find(t => t.position.x == x && t.position.y == y);
+        }
+
+        public MapTileData GetTile(Vector2Int pos)
+        {
+            return GetTile(pos.x, pos.y);
         }
 
         /// <summary>
@@ -41,7 +55,7 @@ namespace JWW_Map
         /// </summary>
         public void SetTile(int x, int y)
         {
-            var existing = GetTileAt(x, y);
+            var existing = GetTile(x, y);
 
             if (existing != null) tiles.Remove(existing);
             else tiles.Add(new MapTileData(new Vector2Int(x, y), null));
@@ -56,7 +70,7 @@ namespace JWW_Map
         /// </summary>
         public void SetFormation(int x, int y, BoardItemData item, int colorIndex = 0)
         {
-            var existing = GetTileAt(x, y);
+            var existing = GetTile(x, y);
             if (existing == null) return;
 
             // 전달받은 데이터 그대로 할당 (순환 로직 제거)
