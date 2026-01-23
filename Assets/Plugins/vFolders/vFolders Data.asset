@@ -206,6 +206,7 @@ MonoBehaviour:
     - 50e716725e7a2ed469d6da35d484fa77
     - 3017c11bc1313b043a03c47f840e7b04
     - fb2e17fecfa55414e8747f8bfa031047
+    - 89b4faf68a88395448ac3e19fba9a2e0
     values:
     - iconNameOrGuid: 
       colorIndex: 1
@@ -969,6 +970,10 @@ MonoBehaviour:
       isColorRecursive: 0
     - iconNameOrGuid: 
       colorIndex: 8
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: 
+      colorIndex: 7
       isIconRecursive: 0
       isColorRecursive: 0
     - iconNameOrGuid: 

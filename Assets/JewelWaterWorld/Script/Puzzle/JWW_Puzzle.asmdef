@@ -2,6 +2,8 @@
     "name": "JWW_Puzzle",
     "rootNamespace": "JWW_Puzzle",
     "references": [
+        "GUID:f51ebe6a0ceec4240a699833d6309b23",
+        "GUID:029c1c1b674aaae47a6841a0b89ad80e",
         "GUID:0a93103fc30486240ad11c7765531213",
         "GUID:937ab28f69bba5e4299d9c94381ef030",
         "GUID:b20d2bf960832684a9e14114d5a3bc00",

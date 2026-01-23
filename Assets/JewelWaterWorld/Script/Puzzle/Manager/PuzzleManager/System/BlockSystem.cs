@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using JWW_Map;
 using System.Collections.Generic;
 using UnityEngine;
@@ -9,49 +10,55 @@ namespace JWW_Puzzle
         [SerializeField] private GameObject _blockPrefab;
 
         private PoolSystem _poolSystem;
-        private BlockController[,] _blocks;
-        private List<BlockController> _activeBlocks = new List<BlockController>();
+        private Vector3 _boardOffset;
+
+        private BoardModel _board;
+        private PuzzleFSM _fsm;
+
+        private readonly List<BlockController> _spawnedBlocks = new List<BlockController>();
 
         public void Initialize(MapData data)
         {
             _poolSystem = PuzzleManager.Instance.GetSubSystem<PoolSystem>();
+            _boardOffset = new Vector3((data.mapLayout.boardWidth - 1) * 0.5f, (data.mapLayout.boardHeight - 1) * 0.5f, 0);
+
+            _board = new BoardModel(data.mapLayout.boardWidth, data.mapLayout.boardHeight);
+
+            var detector = new BoardMatchDetectorLogic(_board);
+            var gravity = new BoardGravityLogic(_board, data.mapLayout, (spawnPos) => { return SpawnBlock(spawnPos, data); });
+            var animator = new BoardAnimatorLogic(_boardOffset);
+
+            _fsm = new PuzzleFSM(_board, data.mapLayout, detector, gravity, animator);
 
             ClearBoard();
             CreateBoard(data);
             ApplyBoardScale(data);
         }
 
-        public void Deinitialize() => ClearBoard();
+        public void Deinitialize()
+        {
+            ClearBoard();
+            _board = null;
+        }
 
         #region 보드 생성
         public void CreateBoard(MapData data)
         {
             if (data.mapLayout == null) return;
 
-            var mapLayout = data.mapLayout;
-            _blocks = new BlockController[mapLayout.boardWidth, mapLayout.boardHeight];
-
-            // 보드 중앙 정렬 오프셋
-            Vector3 offset = new Vector3((mapLayout.boardWidth - 1) * 0.5f, (mapLayout.boardHeight - 1) * 0.5f, 0);
-
-            foreach (var tile in mapLayout.tiles)
+            foreach (var tile in data.mapLayout.tiles)
             {
                 if (tile.itemData == null) continue;
 
-                GameObject obj = _poolSystem.Spawn(_blockPrefab, transform);
+                var obj = _poolSystem.Spawn(_blockPrefab, transform);
+                obj.transform.localPosition = new Vector3(tile.position.x, tile.position.y, 0) - _boardOffset;
 
-                // 로컬 좌표로 배치
-                obj.transform.localPosition = new Vector3(tile.position.x, tile.position.y, 0) - offset;
-                obj.transform.localRotation = Quaternion.identity;
+                var block = obj.GetComponent<BlockController>();
+                block.Initialize();
+                block.SetBlock(tile.position, tile.itemData, tile.subIndex);
 
-                if (obj.TryGetComponent<BlockController>(out var block))
-                {
-                    block.Initialize();
-                    block.SetBlock(tile.position, tile.itemData, tile.subIndex);
-
-                    _blocks[tile.position.x, tile.position.y] = block;
-                    _activeBlocks.Add(block);
-                }
+                _board.Set(tile.position, block);
+                _spawnedBlocks.Add(block);
             }
         }
         #endregion
@@ -89,24 +96,44 @@ namespace JWW_Puzzle
         /// </summary>
         private void ClearBoard()
         {
-            if (_activeBlocks != null)
+            foreach (var block in _spawnedBlocks)
             {
-                foreach (var block in _activeBlocks)
-                {
-                    block.Clear();
-                    _poolSystem.DeSpawn(block.gameObject);
-                }
-                _activeBlocks.Clear();
+                block.Clear();
+                _poolSystem.DeSpawn(block.gameObject);
             }
-            _blocks = null;
+
+            _spawnedBlocks.Clear();
             transform.localScale = Vector3.one;
         }
-        #endregion  
+        #endregion
 
-        public BlockController GetBlock(int x, int y)
+        public void TrySwap(BlockController block, Vector2Int dir)
         {
-            if (x < 0 || x >= _blocks.GetLength(0) || y < 0 || y >= _blocks.GetLength(1)) return null;
-            return _blocks[x, y];
+            var target = _board.Get(block.pos.x + dir.x, block.pos.y + dir.y);
+            if (target == null) return;
+
+            _fsm.TrySwap(block, target).Forget();
+        }
+
+        private BlockController SpawnBlock(Vector2Int pos, MapData data)
+        {
+            var obj = _poolSystem.Spawn(_blockPrefab, transform);
+            obj.transform.localPosition = new Vector3(pos.x, pos.y, 0) - _boardOffset;
+
+            var block = obj.GetComponent<BlockController>();
+            block.Initialize();
+
+            var jewelItem = data.mapLayout.palette.Find(item => item is JewelItemData) as JewelItemData;
+
+            if (jewelItem != null)
+            {
+                int randomColorIndex = Random.Range(0, jewelItem.GetColorCount());
+
+                block.SetBlock(pos, jewelItem, randomColorIndex);
+            }
+
+            _spawnedBlocks.Add(block);
+            return block;
         }
     }
 }

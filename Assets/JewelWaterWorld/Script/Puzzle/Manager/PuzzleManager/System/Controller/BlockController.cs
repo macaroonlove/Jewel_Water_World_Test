@@ -1,3 +1,4 @@
+using DG.Tweening;
 using JWW_Map;
 using UnityEngine;
 
@@ -11,6 +12,7 @@ namespace JWW_Puzzle
         public int colorIndex { get; private set; }
 
         private SpriteRenderer _spriteRenderer;
+        private Tween _moveTween;
 
         public void Initialize()
         {
@@ -37,18 +39,19 @@ namespace JWW_Puzzle
             gameObject.name = $"Block_{pos.x}_{pos.y} ({data?.name})";
         }
 
-        /// <summary>
-        /// 블록 논리 좌표 갱신
-        /// </summary>
+        public void Clear()
+        {
+            _moveTween?.Kill();
+            transform.DOKill();
+            data = null;
+            if (_spriteRenderer != null) _spriteRenderer.sprite = null;
+        }
+
         public void UpdatePosition(Vector2Int newPos)
         {
             this.pos = newPos;
-        }
 
-        public void Clear()
-        {
-            data = null;
-            if (_spriteRenderer != null) _spriteRenderer.sprite = null;
+            gameObject.name = $"Block_{pos.x}_{pos.y} ({data?.name})";
         }
     }
 }
