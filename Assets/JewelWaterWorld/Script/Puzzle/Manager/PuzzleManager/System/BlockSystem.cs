@@ -28,7 +28,7 @@ namespace JWW_Puzzle
             var gravity = new BoardGravityLogic(_board, data.mapLayout, (spawnPos) => { return SpawnBlock(spawnPos, data); });
             var animator = new BoardAnimatorLogic(_boardOffset);
 
-            _fsm = new PuzzleFSM(_board, data.mapLayout, detector, gravity, animator);
+            _fsm = new PuzzleFSM(_board, data.mapLayout, detector, gravity, animator, (spawnPos) => { return SpawnBlock(spawnPos, data); });
 
             ClearBoard();
             CreateBoard(data);

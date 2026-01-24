@@ -18,57 +18,109 @@ namespace JWW_Puzzle
             MatchInfo info = new MatchInfo
             {
                 matchedBlocks = new List<BlockController>(),
-                type = MatchInfo.MatchType.None
+                type = MatchInfo.MatchType.None,
+                originPos = start != null ? start.pos : Vector2Int.zero
             };
 
             if (start == null) return info;
 
-            if (CheckSquare(start, out var square))
-            {
-                info.matchedBlocks = square;
-                info.type = MatchInfo.MatchType.Square2x2;
-                return info;
-            }
-
+            // 가로, 세로 라인 각각 구하기
             var hor = GetLine(start, Vector2Int.right);
             var ver = GetLine(start, Vector2Int.up);
 
-            if (hor.Count >= 3) info.matchedBlocks.AddRange(hor);
-            if (ver.Count >= 3) info.matchedBlocks.AddRange(ver);
+            bool isHorMatch = hor.Count >= 3;
+            bool isVerMatch = ver.Count >= 3;
 
-            int count = info.matchedBlocks.Distinct().Count();
 
-            if (count >= 5) info.type = MatchInfo.MatchType.Match5;
-            else if (count == 4) info.type = MatchInfo.MatchType.Match4;
-            else if (count == 3) info.type = MatchInfo.MatchType.Match3;
+            // 특수 블록 판정
+            // [무지개 보석] 5개 이상 한 줄
+            if (hor.Count >= 5 || ver.Count >= 5)
+            {
+                info.type = MatchInfo.MatchType.Rainbow;
+                info.matchedBlocks = (hor.Count >= 5 ? hor : ver).Distinct().ToList();
+                return info;
+            }
 
-            info.matchedBlocks = info.matchedBlocks.Distinct().ToList();
+            // [폭탄 / X 보석] T자 또는 L자 판정 (가로 세로 동시 발생)
+            if (isHorMatch && isVerMatch)
+            {
+                var combined = hor.Union(ver).ToList();
+                info.matchedBlocks = combined;
+
+                // 교차점(start)이 라인의 끝부분인지 중간인지 확인
+                bool isHorEnd = (hor.Min(b => b.pos.x) == start.pos.x || hor.Max(b => b.pos.x) == start.pos.x);
+                bool isVerEnd = (ver.Min(b => b.pos.y) == start.pos.y || ver.Max(b => b.pos.y) == start.pos.y);
+
+                // 가로도 끝이고 세로도 끝이면 'L'자
+                if (isHorEnd && isVerEnd)
+                {
+                    info.type = MatchInfo.MatchType.Bomb;
+                }
+                else
+                {
+                    info.type = MatchInfo.MatchType.XShape;
+                }
+                return info;
+            }
+
+            // [라인 보석] 4개 한 줄
+            if (hor.Count == 4)
+            {
+                info.type = MatchInfo.MatchType.LineHorizontal; // 가로 4개
+                info.matchedBlocks = hor;
+                return info;
+            }
+            if (ver.Count == 4)
+            {
+                info.type = MatchInfo.MatchType.LineVertical; // 세로 4개
+                info.matchedBlocks = ver;
+                return info;
+            }
+
+            // [가오리 보석] 2x2 사각형
+            if (CheckSquare(start, out var square))
+            {
+                info.type = MatchInfo.MatchType.Square2x2;
+                info.matchedBlocks = square;
+                return info;
+            }
+
+            // [일반 매치] 3개
+            if (isHorMatch)
+            {
+                info.type = MatchInfo.MatchType.Match3;
+                info.matchedBlocks = hor;
+                return info;
+            }
+            if (isVerMatch)
+            {
+                info.type = MatchInfo.MatchType.Match3;
+                info.matchedBlocks = ver;
+                return info;
+            }
+
             return info;
         }
 
-        /// <summary>
-        /// 라인을 기준으로 연속된 블록 반환
-        /// </summary>
         private List<BlockController> GetLine(BlockController start, Vector2Int dir)
         {
             List<BlockController> result = new() { start };
             int color = start.colorIndex;
 
-            Vector2Int pos = start.pos + dir;
-            CheckLine(dir);
+            // 양방향 검사
+            CheckDir(dir);
+            CheckDir(-dir);
 
-            pos = start.pos - dir;
-            CheckLine(-dir);
-
-            void CheckLine(Vector2Int dir)
+            void CheckDir(Vector2Int moveDir)
             {
+                Vector2Int currentPos = start.pos + moveDir;
                 while (true)
                 {
-                    var b = _board.Get(pos.x, pos.y);
+                    var b = _board.Get(currentPos.x, currentPos.y);
                     if (b != null && b.colorIndex == color)
                     {
                         result.Add(b);
-                        pos += dir;
+                        currentPos += moveDir;
                     }
                     else break;
                 }
@@ -77,9 +129,6 @@ namespace JWW_Puzzle
             return result;
         }
 
-        /// <summary>
-        /// 2x2 사각형을 기준으로 연속된 블록 반환
-        /// </summary>
         private bool CheckSquare(BlockController b, out List<BlockController> blocks)
         {
             blocks = new();
@@ -87,17 +136,18 @@ namespace JWW_Puzzle
             int y = b.pos.y;
             int c = b.colorIndex;
 
-            Vector2Int[] quads = { new(1, 1), new(-1, 1), new(1, -1), new(-1, -1) };
+            // 2x2는 현재 블록을 기준으로 4가지 방향의 사각형이 가능함
+            Vector2Int[] offsets = { new(1, 1), new(-1, 1), new(1, -1), new(-1, -1) };
 
-            foreach (var quad in quads)
+            foreach (var offset in offsets)
             {
-                var b2 = _board.Get(x + quad.x, y);
-                var b3 = _board.Get(x, y + quad.y);
-                var b4 = _board.Get(x + quad.x, y + quad.y);
+                var b2 = _board.Get(x + offset.x, y);
+                var b3 = _board.Get(x, y + offset.y);
+                var b4 = _board.Get(x + offset.x, y + offset.y);
 
                 if (b2?.colorIndex == c && b3?.colorIndex == c && b4?.colorIndex == c)
                 {
-                    blocks.AddRange(new[] { b, b2, b3, b4 });
+                    blocks = new List<BlockController> { b, b2, b3, b4 };
                     return true;
                 }
             }

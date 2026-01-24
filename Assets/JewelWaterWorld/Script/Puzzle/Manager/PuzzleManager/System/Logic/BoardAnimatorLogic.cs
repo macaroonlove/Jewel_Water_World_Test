@@ -69,5 +69,17 @@ namespace JWW_Puzzle
 
             return tcs.Task;
         }
+
+        public UniTask PlaySpecialSpawn(BlockController block)
+        {
+            var tcs = new UniTaskCompletionSource();
+
+            block.transform.localScale = Vector3.zero;
+            block.transform.DOScale(Vector3.one, 0.3f)
+                .SetEase(Ease.OutBack)
+                .OnComplete(() => tcs.TrySetResult());
+
+            return tcs.Task;
+        }
     }
 }

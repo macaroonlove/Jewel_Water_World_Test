@@ -12,15 +12,11 @@ namespace JWW_Puzzle
         private readonly MapLayoutTemplate _layout;
         private readonly Func<Vector2Int, BlockController> _spawnFunc;
 
-        private Dictionary<Vector2Int, MapTileData> _tileDataMap;
-
         public BoardGravityLogic(BoardModel board, MapLayoutTemplate layout, Func<Vector2Int, BlockController> spawnFunc)
         {
             _board = board;
             _layout = layout;
             _spawnFunc = spawnFunc;
-
-            _tileDataMap = layout.tiles.ToDictionary(t => t.position);
         }
 
         public List<(BlockController block, Vector2Int to)> CalculateDrops()

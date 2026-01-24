@@ -35,7 +35,7 @@ namespace JWW_Map.Editor
             MapLayoutTemplate template = (MapLayoutTemplate)prop.objectReferenceValue;
 
             // ¥‹√‡≈∞
-            if (_selectedTab == 2)
+            if (_selectedTab == 3)
             {
                 HandleShortcuts(Event.current, template);
             }
@@ -803,7 +803,7 @@ namespace JWW_Map.Editor
             // »Â∏ß ≈«
             if (_selectedTab == 2)
             {
-                return headerHeight + 100 + gridHeight;
+                return headerHeight + 130 + gridHeight;
             }
 
             // πËƒ° ≈«

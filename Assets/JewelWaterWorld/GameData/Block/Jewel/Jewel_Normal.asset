@@ -14,20 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   jewelList:
   - color: 0
-    icon: {fileID: -549630458, guid: 681e7e53eb6b2464796a3b703bbcd396, type: 3}
-    prefab: {fileID: 0}
+    icon: {fileID: -867499007, guid: ef184d2b1eb24b04eb67d59f4abab327, type: 3}
   - color: 1
-    icon: {fileID: -1892400999, guid: 681e7e53eb6b2464796a3b703bbcd396, type: 3}
-    prefab: {fileID: 0}
+    icon: {fileID: -996063944, guid: ef184d2b1eb24b04eb67d59f4abab327, type: 3}
   - color: 2
-    icon: {fileID: 479449073, guid: 681e7e53eb6b2464796a3b703bbcd396, type: 3}
-    prefab: {fileID: 0}
+    icon: {fileID: -1465024075, guid: ef184d2b1eb24b04eb67d59f4abab327, type: 3}
   - color: 3
-    icon: {fileID: -1042289333, guid: 681e7e53eb6b2464796a3b703bbcd396, type: 3}
-    prefab: {fileID: 0}
+    icon: {fileID: 24183939, guid: ef184d2b1eb24b04eb67d59f4abab327, type: 3}
   - color: 4
-    icon: {fileID: -601713802, guid: 681e7e53eb6b2464796a3b703bbcd396, type: 3}
-    prefab: {fileID: 0}
+    icon: {fileID: -665433329, guid: ef184d2b1eb24b04eb67d59f4abab327, type: 3}
   - color: 5
-    icon: {fileID: 1901870866, guid: 681e7e53eb6b2464796a3b703bbcd396, type: 3}
-    prefab: {fileID: 0}
+    icon: {fileID: -1178450052, guid: ef184d2b1eb24b04eb67d59f4abab327, type: 3}
